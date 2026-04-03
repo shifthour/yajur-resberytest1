@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raspberry | Investor Memorandum</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/lucide-static@latest/font/lucide.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif']
+                    },
+                    colors: {
+                        primary: '#5046E5',
+                        secondary: '#F3F4F6',
+                        'dark-bg': '#080C14',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --primary-color: #5046E5;
+            --primary-rgb: 80, 70, 229;
+            --secondary-color: #F3F4F6;
+            --dark-bg: #080C14;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: #94A3B8;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary-color), #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(var(--primary-rgb), 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 30px rgba(var(--primary-rgb), 0.1);
+        }
+        
+        .section-title-accent {
+            background: linear-gradient(90deg, var(--primary-color), #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+        }
+
+        .nav-link.active {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .accordion-item.active .accordion-content {
+            max-height: 2000px; /* Adjust as needed */
+        }
+        
+        .accordion-item.active .accordion-icon {
+            transform: rotate(45deg);
+        }
+
+        .accordion-icon {
+            transition: transform 0.3s ease;
+        }
+
+        .modal-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal-container.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+        }
+        
+        .modal-container.show .modal-content {
+            transform: scale(1);
+        }
+
+        /* Chart.js defaults */
+        canvas {
+            max-height: 400px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -25px;
+            top: 12px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            border: 2px solid var(--dark-bg);
+            z-index: 1;
+        }
+
+        .timeline-line {
+            position: absolute;
+            left: -21px;
+            top: 12px;
+            bottom: -12px;
+            width: 2px;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .timeline-item:last-child .timeline-line {
+            display: none;
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-dark-bg">
+
+    <!-- Navigation -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-dark-bg/80 backdrop-blur-xl border-b border-white/10 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center h-20">
+                <a href="#" class="flex items-center space-x-3">
+                    <div class="text-white">
+                        <span class="text-sm font-light">Project</span>
+                        <div class="flex items-center">
+                            <span class="text-lg font-bold">Raspberry</span>
+                        </div>
+                    </div>
+                </a>
+                <nav class="hidden md:flex items-center space-x-6">
+                    <a href="#overview" class="nav-link text-sm text-slate-300 hover:text-primary transition-colors">Overview</a>
+                    <a href="#highlights" class="nav-link text-sm text-slate-300 hover:text-primary transition-colors">Highlights</a>
+                    <a href="#market" class="nav-link text-sm text-slate-300 hover:text-primary transition-colors">Market</a>
+                    <a href="#product" class="nav-link text-sm text-slate-300 hover:text-primary transition-colors">Product</a>
+                    <a href="#traction" class="nav-link text-sm text-slate-300 hover:text-primary transition-colors">Traction</a>
+                    <a href="#financials" class="nav-link text-sm text-slate-300 hover:text-primary transition-colors">Financials</a>
+                    <a href="#growth" class="nav-link text-sm text-slate-300 hover:text-primary transition-colors">Growth</a>
+                </nav>
+                <div class="flex items-center">
+                    <span class="hidden md:inline text-xs uppercase tracking-widest text-slate-500 mr-6">CONFIDENTIAL</span>
+                    <button id="mobile-menu-button" class="md:hidden text-white">
+                        <i class="lucide lucide-menu"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-dark-bg/95 backdrop-blur-xl border-t border-white/10">
+            <a href="#overview" class="block py-3 px-6 text-slate-300 hover:bg-white/5">Overview</a>
+            <a href="#highlights" class="block py-3 px-6 text-slate-300 hover:bg-white/5">Highlights</a>
+            <a href="#market" class="block py-3 px-6 text-slate-300 hover:bg-white/5">Market</a>
+            <a href="#product" class="block py-3 px-6 text-slate-300 hover:bg-white/5">Product</a>
+            <a href="#traction" class="block py-3 px-6 text-slate-300 hover:bg-white/5">Traction</a>
+            <a href="#financials" class="block py-3 px-6 text-slate-300 hover:bg-white/5">Financials</a>
+            <a href="#growth" class="block py-3 px-6 text-slate-300 hover:bg-white/5">Growth</a>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="relative min-h-screen flex items-center justify-center text-center overflow-hidden px-6">
+            <canvas id="hero-canvas" class="absolute top-0 left-0 w-full h-full z-0"></canvas>
+            <div class="absolute inset-0 bg-dark-bg" style="background-image: radial-gradient(ellipse at 30% 0%, rgba(80, 70, 229, 0.15) 0%, transparent 50%), radial-gradient(ellipse at 70% 0%, rgba(168, 85, 247, 0.1) 0%, transparent 50%);"></div>
+            <div class="relative z-10">
+                <h1 class="text-5xl md:text-7xl font-black text-white leading-tight animate-in">
+                    Raspberry
+                </h1>
+                <p class="mt-4 text-xl md:text-2xl font-medium text-slate-300 max-w-3xl mx-auto animate-in" style="--delay: 0.2s;">
+                    Blended Physical + Digital Learning Solution
+                </p>
+                <p class="mt-6 text-base md:text-lg text-slate-400 max-w-2xl mx-auto animate-in" style="--delay: 0.4s;">
+                    India-based EdTech B2B/B2G company specializing in a full-stack, curriculum-led, blended learning solution for K-12 education.
+                </p>
+            </div>
+        </section>
+
+        <!-- Key Metrics Bar -->
+        <section class="py-12 md:py-20 -mt-24 relative z-10 px-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
+                    <div class="glass-card p-4 text-center fade-in" onclick="showModal('Founded', 'Company was founded in 2012.')">
+                        <p class="text-xs uppercase tracking-wider text-slate-500">Founded</p>
+                        <p class="text-3xl font-bold gradient-text mt-1" data-count="2012">2012</p>
+                    </div>
+                    <div class="glass-card p-4 text-center fade-in" onclick="showModal('Students Served', 'Currently serving over 283,000 students.')">
+                        <p class="text-xs uppercase tracking-wider text-slate-500">Students</p>
+                        <p class="text-3xl font-bold gradient-text mt-1"><span data-count="283">0</span>k+</p>
+                    </div>
+                    <div class="glass-card p-4 text-center fade-in" onclick="showModal('Schools Partnered', 'Partnered with over 940 schools.')">
+                        <p class="text-xs uppercase tracking-wider text-slate-500">Schools</p>
+                        <p class="text-3xl font-bold gradient-text mt-1"><span data-count="940">0</span>+</p>
+                    </div>
+                    <div class="glass-card p-4 text-center fade-in" onclick="showModal('Headcount', 'Company employs over 300 professionals.')">
+                        <p class="text-xs uppercase tracking-wider text-slate-500">Headcount</p>
+                        <p class="text-3xl font-bold gradient-text mt-1"><span data-count="300">0</span>+</p>
+                    </div>
+                    <div class="glass-card p-4 text-center fade-in" onclick="showModal('Revenue CAGR (3 years)', 'Company has delivered ~64% revenue CAGR over three years.')">
+                        <p class="text-xs uppercase tracking-wider text-slate-500">3-Yr Rev CAGR</p>
+                        <p class="text-3xl font-bold gradient-text mt-1"><span data-count="64">0</span>%</p>
+                    </div>
+                    <div class="glass-card p-4 text-center fade-in" onclick="showModal('Regions Served', 'Operating in India (Headquarters) and LatAm Caribbean.')">
+                        <p class="text-xs uppercase tracking-wider text-slate-500">Regions</p>
+                        <p class="text-3xl font-bold gradient-text mt-1" data-count="2">2</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Overview Section -->
+        <section id="overview" class="py-20 md:py-32 px-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-12 md:mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white uppercase tracking-wider fade-in">Company Overview</h2>
+                    <p class="mt-4 text-lg text-slate-400 max-w-3xl mx-auto fade-in" style="--delay: 0.2s;">
+                        Raspberry is a B2B/B2G EdTech company delivering a curriculum-led, full-stack solution that powers both digital-only and blended (print + digital) education.
+                    </p>
+                </div>
+                
+                <div class="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+                    <div class="fade-in">
+                        <h3 class="text-2xl font-semibold text-white mb-4">The Problem</h3>
+                        <p class="text-slate-400 leading-relaxed">Multiple solution providers working in isolation create challenges of unsynchronized priorities leading to failed adoption and financial burden on schools. Issues include friction between teams, lack of ownership, and unhappy customers, stemming from disparate systems like Multiple Publishers, Hardware, Open Resources, LMS, Content Providers, Assessment Analytics, and Classroom Tools.</p>
+                    </div>
+                    <div class="fade-in" style="--delay: 0.2s;">
+                        <h3 class="text-2xl font-semibold text-white mb-4">Our Solution</h3>
+                        <p class="text-slate-400 leading-relaxed">Raspberry is a simple one-stop solution that transforms schools digitally, by integrating platform, curriculum delivery and year long support while enhancing teaching and learning capabilities. The solution is built on four pillars: Connected Platform, Simple Deployment, Life Cycle Support, and Smart Content.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Investment Highlights -->
+        <section id="highlights" class="py-20 md:py-32 px-6 bg-dark-bg/50">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-12 md:mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white uppercase tracking-wider fade-in">Investment Highlights</h2>
+                    <p class="mt-4 text-lg text-slate-400 max-w-3xl mx-auto fade-in" style="--delay: 0.2s;">Key attributes positioning Raspberry for significant growth and market leadership.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="glass-card p-6 md:p-8 fade-in" onclick="showModal('Proprietary, Full-Stack Technology Platform', '<ul><li>Proprietary full stack, hybrid education OS powering hundreds of schools.</li><li>In-house built, stable education operating system includes platform, content frameworks, apps and more.</li><li>Plug-and-play platform enables fast, low-cost regional scaling.</li></ul>')">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-4"><i class="lucide lucide-layers text-primary text-2xl"></i></div>
+                        <h3 class="text-lg font-semibold text-white">Proprietary, Full-Stack Technology Platform</h3>
+                        <p class="text-sm text-slate-400 mt-2">In-house built, stable education OS powering 940+ schools with plug-and-play scalability.</p>
+                    </div>
+                    <div class="glass-card p-6 md:p-8 fade-in" style="--delay: 0.1s;" onclick="showModal('Strong Financial Profile', '<ul><li>Delivered ~64% revenue CAGR over the last three years.</li><li>Projected FY30 Revenue of INR 394 Cr, growing from INR 12 Cr in FY23.</li><li>Adj. EBITDA margin projected to turn positive in FY26P and reach 14% by FY30P.</li></ul>')">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-4"><i class="lucide lucide-trending-up text-primary text-2xl"></i></div>
+                        <h3 class="text-lg font-semibold text-white">Strong Financial Profile with High Growth Trajectory</h3>
+                        <p class="text-sm text-slate-400 mt-2">~64% revenue CAGR over the last three years, with a clear path to profitability by FY26P.</p>
+                    </div>
+                    <div class="glass-card p-6 md:p-8 fade-in" style="--delay: 0.2s;" onclick="showModal('Established Market Presence', '<ul><li>First digital provider in LatAm Caribbean region and early mover in Indian market.</li><li>Currently serving 283k+ students across 940+ schools.</li><li>Strong presence in India (K-5) and LatAm Caribbean (K-11).</li></ul>')">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-4"><i class="lucide lucide-map-pin text-primary text-2xl"></i></div>
+                        <h3 class="text-lg font-semibold text-white">Established Market Presence and First-Mover Advantage</h3>
+                        <p class="text-sm text-slate-400 mt-2">Serving 283k+ students across 940+ schools with a strong foothold in India and LatAm Caribbean.</p>
+                    </div>
+                    <div class="glass-card p-6 md:p-8 fade-in" onclick="showModal('Clear Expansion Roadmap', '<ul><li>Planning to enter Spanish-speaking LatAm in FY27.</li><li>Expansion opportunities into Middle East, Higher Grades (G6-12) in India, Higher Education, and Test-Prep.</li><li>Modular platform allows for easy repurposing for new B2B2C upsell opportunities.</li></ul>')">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-4"><i class="lucide lucide-globe text-primary text-2xl"></i></div>
+                        <h3 class="text-lg font-semibold text-white">Clear Roadmap for Geographic and Vertical Expansion</h3>
+                        <p class="text-sm text-slate-400 mt-2">Defined plans for entry into Spanish-speaking LatAm in FY27 and expansion into higher education and test-prep verticals.</p>
+                    </div>
+                    <div class="glass-card p-6 md:p-8 fade-in" style="--delay: 0.1s;" onclick="showModal('Massive Underserved Market', '<ul><li>Targeting large, underserved K-12 market across emerging regions.</li><li>Indian market size includes ~1.5M schools, ~10M teachers, and 248M+ K-12 students.</li><li>Present focus on 300K+ private schools in India.</li></ul>')">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-4"><i class="lucide lucide-users text-primary text-2xl"></i></div>
+                        <h3 class="text-lg font-semibold text-white">Massive Underserved Market Opportunity</h3>
+                        <p class="text-sm text-slate-400 mt-2">Addressing a 248M+ student K-12 market in India, with a current focus on 300K+ private schools.</p>
+                    </div>
+                    <div class="glass-card p-6 md:p-8 fade-in" style="--delay: 0.2s;" onclick="showModal('Proven, Seasoned Leadership', '<ul><li>Led by a seasoned team with deep expertise in edtech, enterprise SaaS, content design, and scaled B2B/B2G operations.</li><li>Team has executed in complex, fragmented, and infrastructure-poor markets.</li></ul>')">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-4"><i class="lucide lucide-shield-check text-primary text-2xl"></i></div>
+                        <h3 class="text-lg font-semibold text-white">Proven, Seasoned Leadership Team</h3>
+                        <p class="text-sm text-slate-400 mt-2">Led by a 311-person team with deep expertise in edtech, SaaS, and scaled B2B/B2G operations.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Market Opportunity -->
+        <section id="market" class="py-20 md:py-32 px-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-12 md:mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white uppercase tracking-wider fade-in">Market Opportunity</h2>
+                    <p class="mt-4 text-lg text-slate-400 max-w-3xl mx-auto fade-in" style="--delay: 0.2s;">Targeting large, underserved K-12 market across emerging regions, where current solutions are fragmented & print-heavy.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="glass-card p-6 text-center fade-in" onclick="showModal('Total K-12 Students in India', 'The total addressable market of K-12 students in India is over 248 million.')">
+                        <p class="text-4xl font-bold gradient-text">248M+</p>
+                        <p class="mt-2 text-sm text-slate-400">Total K-12 Students in India</p>
+                    </div>
+                    <div class="glass-card p-6 text-center fade-in" style="--delay: 0.1s;" onclick="showModal('Total Schools in India', 'The Indian education market comprises approximately 1.5 million schools.')">
+                        <p class="text-4xl font-bold gradient-text">~1.5M</p>
+                        <p class="mt-2 text-sm text-slate-400">Total Schools in India</p>
+                    </div>
+                    <div class="glass-card p-6 text-center fade-in" style="--delay: 0.2s;" onclick="showModal('Private Schools in India', 'The company\'s current focus is on the 300,000+ private schools in India.')">
+                        <p class="text-4xl font-bold gradient-text">300K+</p>
+                        <p class="mt-2 text-sm text-slate-400">Private Schools in India</p>
+                    </div>
+                    <div class="glass-card p-6 text-center fade-in" style="--delay: 0.3s;" onclick="showModal('Private K-5 Students in India', 'The target segment of K-5 students in private schools is over 47 million.')">
+                        <p class="text-4xl font-bold gradient-text">47M+</p>
+                        <p class="mt-2 text-sm text-slate-400">Private K-5 Students in India</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Product Features -->
+        <section id="product" class="py-20 md:py-32 px-6 bg-dark-bg/50">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-12 md:mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white uppercase tracking-wider fade-in">Full-Stack Platform</h2>
+                    <p class="mt-4 text-lg text-slate-400 max-w-3xl mx-auto fade-in" style="--delay: 0.2s;">A holistic, integrated offering designed for digital transformation in education.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="glass-card p-6 fade-in" onclick="showModal('Holistic Digital Transformation', 'Optimizing student learning outcomes and school operations.')">
+                        <h3 class="font-semibold text-white">Holistic Digital Transformation</h3>
+                        <p class="text-sm text-slate-400 mt-2">Optimizing student learning outcomes and school operations.</p>
+                    </div>
+                    <div class="glass-card p-6 fade-in" style="--delay: 0.1s;" onclick="showModal('Curriculum-led, Blended Learning', '100% aligned, seamlessly blended for a cohesive learning experience.')">
+                        <h3 class="font-semibold text-white">Curriculum-led, Blended Learning</h3>
+                        <p class="text-sm text-slate-400 mt-2">100% aligned, seamlessly blended for a cohesive experience.</p>
+                    </div>
+                    <div class="glass-card p-6 fade-in" style="--delay: 0.2s;" onclick="showModal('Actionable Data Driven Insights', 'For teacher intervention to improve student performance.')">
+                        <h3 class="font-semibold text-white">Actionable Data Driven Insights</h3>
+                        <p class="text-sm text-slate-400 mt-2">For teacher intervention to improve student performance.</p>
+                    </div>
+                    <div class="glass-card p-6 fade-in" onclick="showModal('Dedicated Support', 'School Success Specialists to drive adoption and engagement.')">
+                        <h3 class="font-semibold text-white">Dedicated Support for Digital Transformation</h3>
+                        <p class="text-sm text-slate-400 mt-2">School Success Specialists to drive adoption and engagement.</p>
+                    </div>
+                    <div class="glass-card p-6 fade-in" style="--delay: 0.1s;" onclick="showModal('Integrated Offering', 'Integrating proprietary curriculum framework with a purpose-built LMS.')">
+                        <h3 class="font-semibold text-white">Integrated Offering</h3>
+                        <p class="text-sm text-slate-400 mt-2">Integrating proprietary curriculum with a purpose-built LMS.</p>
+                    </div>
+                    <div class="glass-card p-6 fade-in" style="--delay: 0.2s;" onclick="showModal('Stakeholder-specific Workflows', 'To streamline academic and administrative tasks.')">
+                        <h3 class="font-semibold text-white">Stakeholder-specific Workflows</h3>
+                        <p class="text-sm text-slate-400 mt-2">To streamline academic and administrative tasks.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Traction -->
+        <section id="traction" class="py-20 md:py-32 px-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-12 md:mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white uppercase tracking-wider fade-in">Proven Traction</h2>
+                    <p class="mt-4 text-lg text-slate-400 max-w-3xl mx-auto fade-in" style="--delay: 0.2s;">One of the leading EdTech players in B2B school segment with a strong market presence and a clear growth trajectory.</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div class="fade-in">
+                        <div class="relative pl-8">
+                            <div class="timeline-line"></div>
+                            <div class="timeline-item relative mb-8" onclick="showModal('Launch in India', 'The company officially launched its operations in India in FY2022.')">
+                                <p class="text-xs uppercase text-slate-500">FY2022</p>
+                                <h4 class="text-lg font-semibold text-white mt-1">Launch in India</h4>
+                            </div>
+                            <div class="timeline-item relative mb-8" onclick="showModal('FY2023 Milestones', 'Reached 62K+ students and INR 12 Cr in revenue.')">
+                                <p class="text-xs uppercase text-slate-500">FY2023</p>
+                                <h4 class="text-lg font-semibold text-white mt-1">62K+ Students & INR 12 Cr Revenue</h4>
+                            </div>
+                            <div class="timeline-item relative mb-8" onclick="showModal('FY2025 Milestones', 'Reached 283K+ students and INR 53 Cr in revenue.')">
+                                <p class="text-xs uppercase text-slate-500">FY2025</p>
+                                <h4 class="text-lg font-semibold text-white mt-1">283K+ Students & INR 53 Cr Revenue</h4>
+                            </div>
+                            <div class="timeline-item relative" onclick="showModal('FY2030 Projections', 'Projected to serve 1.9 Mn+ students and achieve INR 394 Cr in revenue.')">
+                                <p class="text-xs uppercase text-slate-500">FY2030P</p>
+                                <h4 class="text-lg font-semibold text-white mt-1">1.9 Mn+ Students & INR 394 Cr Revenue</h4>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fade-in" style="--delay: 0.2s;">
+                        <div class="glass-card p-4 md:p-6">
+                            <canvas id="customerGrowthChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Competitive Advantages -->
+        <section id="advantages" class="py-20 md:py-32 px-6 bg-dark-bg/50">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-12 md:mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white uppercase tracking-wider fade-in">Competitive Advantages</h2>
+                    <p class="mt-4 text-lg text-slate-400 max-w-3xl mx-auto fade-in" style="--delay: 0.2s;">A defensible moat built on proprietary IP, technology, and content.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="glass-card p-6 md:p-8 fade-in" onclick="showModal('Intellectual Property', 'Millions of dollars & years of effort by hundreds of dedicated resources invested in building our own IP in both tech and content. Evidence: Proprietary pedagogy and full-stack operating system.')">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-4"><i class="lucide lucide-brain-circuit text-primary text-2xl"></i></div>
+                        <h3 class="text-lg font-semibold text-white">IP</h3>
+                        <p class="text-sm text-slate-400 mt-2">Proprietary pedagogy and full-stack OS developed over years with significant investment.</p>
+                    </div>
+                    <div class="glass-card p-6 md:p-8 fade-in" style="--delay: 0.1s;" onclick="showModal('Technology', 'In-house built, full-stack, stable education operating system that includes platform, content frameworks, apps and more. Evidence: Robust and integrated end-to-end platform and app ecosystem.')">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-4"><i class="lucide lucide-cpu text-primary text-2xl"></i></div>
+                        <h3 class="text-lg font-semibold text-white">Tech</h3>
+                        <p class="text-sm text-slate-400 mt-2">In-house, stable, full-stack education OS with an integrated platform and app ecosystem.</p>
+                    </div>
+                    <div class="glass-card p-6 md:p-8 fade-in" style="--delay: 0.2s;" onclick="showModal('Content', 'Our proprietary pedagogy is created to elevate student learning outcomes. Our learning design is meticulously tailored to meet the diverse needs of K-12 learners to equip them with 21st century skills. Evidence: 100% aligned with local and regional curricula.')">
+                        <div class="flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-4"><i class="lucide lucide-book-open-check text-primary text-2xl"></i></div>
+                        <h3 class="text-lg font-semibold text-white">Content</h3>
+                        <p class="text-sm text-slate-400 mt-2">Proprietary pedagogy designed for superior learning outcomes, 100% aligned with local curricula.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Financials -->
+        <section id="financials" class="py-20 md:py-32 px-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-12 md:mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white uppercase tracking-wider fade-in">Financial Summary</h2>
+                    <p class="mt-4 text-lg text-slate-400 max-w-3xl mx-auto fade-in" style="--delay: 0.2s;">Historical performance and management projections demonstrating a strong growth trajectory and improving profitability.</p>
+                </div>
+                <div class="glass-card p-4 md:p-8 fade-in">
+                    <canvas id="financialsChart"></canvas>
+                </div>
+                <div class="mt-4 text-xs text-slate-500 text-center fade-in">
+                    <p>Footnote 1: UN SDG 4 - UN Sustainable Development Goal 4</p>
+                    <p>Footnote 2: Adjusted EBITDA is arrived after adjusting promoter expenses and time adjustment for certain expenses</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Growth Levers -->
+        <section id="growth" class="py-20 md:py-32 px-6 bg-dark-bg/50">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-12 md:mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white uppercase tracking-wider fade-in">Growth Levers</h2>
+                    <p class="mt-4 text-lg text-slate-400 max-w-3xl mx-auto fade-in" style="--delay: 0.2s;">Multiple avenues for continued expansion and value creation.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="glass-card p-6 fade-in" onclick="showModal('Geographic Expansion', 'Expand into new geographies such as LatAm Spanish-speaking markets (planned for FY27) and the Middle East.')">
+                        <h3 class="font-semibold text-white">Geographic Expansion</h3>
+                        <p class="text-sm text-slate-400 mt-2">Enter Spanish-speaking LatAm (FY27) and Middle East markets.</p>
+                    </div>
+                    <div class="glass-card p-6 fade-in" style="--delay: 0.1s;" onclick="showModal('Vertical Expansion', 'Scale into new verticals including Higher Grades in India (Middle grades G6-8 & Sr. Grades G9-12), Higher Education, Test-Prep, Vocational, and Corporate Training.')">
+                        <h3 class="font-semibold text-white">Vertical Expansion</h3>
+                        <p class="text-sm text-slate-400 mt-2">Scale into higher grades, higher education, and test-prep.</p>
+                    </div>
+                    <div class="glass-card p-6 fade-in" style="--delay: 0.2s;" onclick="showModal('Channel Expansion', 'Cater to all channels including B2B, B2B2C, B2C, and B2G.')">
+                        <h3 class="font-semibold text-white">Channel Expansion</h3>
+                        <p class="text-sm text-slate-400 mt-2">Cater to B2B, B2B2C, B2C, and B2G channels.</p>
+                    </div>
+                    <div class="glass-card p-6 fade-in" style="--delay: 0.3s;" onclick="showModal('Product Line Extension', 'Create a connected product line by repurposing platform and content, opening new B2B2C upsell opportunities with personalized, gamified applications.')">
+                        <h3 class="font-semibold text-white">Product Line Extension</h3>
+                        <p class="text-sm text-slate-400 mt-2">Repurpose platform for new B2B2C upsell opportunities.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Headcount -->
+        <section id="team" class="py-20 md:py-32 px-6">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-12 md:mb-16">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white uppercase tracking-wider fade-in">Organizational Structure</h2>
+                    <p class="mt-4 text-lg text-slate-400 max-w-3xl mx-auto fade-in" style="--delay: 0.2s;">A breakdown of our 311-person team, structured for scale and operational excellence.</p>
+                </div>
+                <div class="glass-card p-4 md:p-6 fade-in">
+                    <canvas id="headcountChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-12 bg-dark-bg border-t border-white/10 px-6">
+        <div class="max-w-7xl mx-auto text-center">
+            <p class="text-lg text-white">FOR MORE DETAILS, PLEASE CONTACT</p>
+            <div class="mt-8">
+                <p class="text-sm text-slate-500">Raspberry</p>
+                <p class="text-xs text-slate-600 mt-4">CONFIDENTIAL — FOR DISCUSSION PURPOSES ONLY</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal -->
+    <div id="modal" class="modal-container">
+        <div class="modal-content glass-card w-full max-w-lg m-4 p-6 md:p-8 relative">
+            <button id="modal-close" class="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors">
+                <i class="lucide lucide-x"></i>
+            </button>
+            <h3 id="modal-title" class="text-xl font-semibold text-white mb-4"></h3>
+            <div id="modal-body" class="text-slate-400 text-sm leading-relaxed"></div>
+        </div>
+    </div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const PRIMARY_COLOR = '#5046E5';
+        const PRIMARY_RGB = '80, 70, 229';
+        const SECONDARY_COLOR = '#a855f7'; // A purple from the gradient for charts
+
+        // --- Hero Canvas Animation ---
+        const canvas = document.getElementById('hero-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        const particleShapes = ['circle', 'rect', 'plus'];
+        function createParticle() {
+            return {
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.3,
+                vy: (Math.random() - 0.5) * 0.3,
+                size: Math.random() * 3 + 1,
+                opacity: Math.random() * 0.3 + 0.1,
+                shape: particleShapes[Math.floor(Math.random() * particleShapes.length)],
+                color: Math.random() > 0.5 ? `rgba(${PRIMARY_RGB}, ${Math.random() * 0.5 + 0.2})` : `rgba(168, 85, 247, ${Math.random() * 0.5 + 0.2})`
+            };
+        }
+
+        for (let i = 0; i < 50; i++) {
+            particles.push(createParticle());
+        }
+
+        function drawParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.opacity;
+                ctx.beginPath();
+                if (p.shape === 'circle') {
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                } else if (p.shape === 'rect') {
+                    ctx.rect(p.x - p.size, p.y - p.size, p.size * 2, p.size * 2);
+                } else if (p.shape === 'plus') {
+                    ctx.rect(p.x - p.size / 2, p.y - p.size * 1.5, p.size, p.size * 3);
+                    ctx.rect(p.x - p.size * 1.5, p.y - p.size / 2, p.size * 3, p.size);
+                }
+                ctx.fill();
+            });
+        }
+
+        function updateParticles() {
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+            });
+        }
+
+        function animate() {
+            drawParticles();
+            updateParticles();
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // --- Navigation ---
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        const navLinks = document.querySelectorAll('.nav-link, #mobile-menu a');
+        const sections = document.querySelectorAll('main section');
+
+        const observerOptions = { rootMargin: '-80px 0px -50% 0px' };
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const id = entry.target.getAttribute('id');
+                    navLinks.forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href') === `#${id}`) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        }, observerOptions);
+
+        sections.forEach(section => sectionObserver.observe(section));
+        
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                if(mobileMenu.classList.contains('hidden') === false) {
+                    mobileMenu.classList.add('hidden');
+                }
+            });
+        });
+
+        // --- GSAP Animations ---
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Animate-in for hero text
+        gsap.from(".animate-in", {
+            opacity: 0,
+            y: 20,
+            duration: 0.8,
+            stagger: 0.2,
+            ease: "power3.out"
+        });
+
+        // Fade-in for sections and elements
+        const fadeInElements = document.querySelectorAll('.fade-in');
+        fadeInElements.forEach(el => {
+            gsap.from(el, {
+                scrollTrigger: {
+                    trigger: el,
+                    start: 'top 85%',
+                    toggleActions: 'play none none none'
+                },
+                opacity: 0,
+                y: 30,
+                duration: 0.8,
+                delay: parseFloat(el.style.getPropertyValue('--delay')) || 0,
+                ease: 'power3.out'
+            });
+        });
+
+        // Number counters
+        document.querySelectorAll('[data-count]').forEach(counter => {
+            const endValue = parseFloat(counter.dataset.count);
+            const target = counter.tagName === 'SPAN' ? counter : { value: 0 };
+            
+            gsap.to(target, {
+                scrollTrigger: {
+                    trigger: counter,
+                    start: 'top 90%',
+                },
+                innerText: endValue,
+                duration: 2,
+                ease: 'power2.out',
+                snap: { innerText: 1 },
+                onUpdate: () => {
+                    if (counter.tagName !== 'SPAN') {
+                        counter.innerText = Math.ceil(target.value).toLocaleString();
+                    }
+                }
+            });
+        });
+
+        // --- Modal Logic ---
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+        const modalClose = document.getElementById('modal-close');
+
+        window.showModal = (title, content) => {
+            modalTitle.textContent = title;
+            modalBody.innerHTML = content;
+            modal.classList.add('show');
+        };
+
+        const closeModal = () => {
+            modal.classList.remove('show');
+        };
+
+        modalClose.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // --- Chart.js Setup ---
+        Chart.defaults.color = '#94A3B8';
+        Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.1)';
+        Chart.defaults.font.family = 'Inter, sans-serif';
+
+        const createChart = (ctx, config) => {
+            let chart;
+            const observer = new IntersectionObserver((entries) => {
+                if (entries[0].isIntersecting) {
+                    if (!chart) {
+                        chart = new Chart(ctx, config);
+                    }
+                    observer.disconnect();
+                }
+            }, { threshold: 0.5 });
+            observer.observe(ctx.canvas);
+        };
+
+        // Customer Growth Chart
+        const customerGrowthCtx = document.getElementById('customerGrowthChart').getContext('2d');
+        const customerGrowthData = {
+            labels: ["FY23", "FY25", "FY30P"],
+            datasets: [{
+                label: "Students ('000)",
+                data: [62, 283, 1900],
+                backgroundColor: `rgba(${PRIMARY_RGB}, 0.2)`,
+                borderColor: PRIMARY_COLOR,
+                borderWidth: 2,
+                pointBackgroundColor: PRIMARY_COLOR,
+                tension: 0.4,
+                fill: true
+            }]
+        };
+        createChart(customerGrowthCtx, {
+            type: 'line',
+            data: customerGrowthData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false }, title: { display: true, text: 'Student Growth (in thousands)' } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        // Financials Chart
+        const financialsCtx = document.getElementById('financialsChart').getContext('2d');
+        const financialsData = {
+            labels: ["FY23", "FY24", "FY25", "FY26P", "FY27P", "FY28P", "FY29P", "FY30P"],
+            datasets: [
+                {
+                    type: 'bar',
+                    label: 'Revenue (INR Cr)',
+                    data: [12, 30, 53, 66, 118, 195, 289, 394],
+                    backgroundColor: PRIMARY_COLOR,
+                    yAxisID: 'y',
+                    borderRadius: 4,
+                },
+                {
+                    type: 'line',
+                    label: 'Adj EBITDA %',
+                    data: [-62, -47, -6, 1, 6, 10, 11, 14],
+                    borderColor: SECONDARY_COLOR,
+                    backgroundColor: SECONDARY_COLOR,
+                    tension: 0.4,
+                    yAxisID: 'y1',
+                }
+            ]
+        };
+        createChart(financialsCtx, {
+            data: financialsData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                scales: {
+                    y: { type: 'linear', display: true, position: 'left', title: { display: true, text: 'Revenue (INR Cr)' } },
+                    y1: { type: 'linear', display: true, position: 'right', title: { display: true, text: 'Adj EBITDA %' }, grid: { drawOnChartArea: false } }
+                }
+            }
+        });
+        
+        // Headcount Chart
+        const headcountCtx = document.getElementById('headcountChart').getContext('2d');
+        const headcountData = {
+            labels: ["Sales", "Customer Success", "Content", "Corporate", "Product/Eng", "Academia", "Ops", "Other"],
+            datasets: [{
+                label: 'Headcount',
+                data: [171, 39, 19, 26, 12, 10, 25, 9],
+                backgroundColor: [
+                    `rgba(${PRIMARY_RGB}, 1)`,
+                    `rgba(${PRIMARY_RGB}, 0.8)`,
+                    `rgba(${PRIMARY_RGB}, 0.7)`,
+                    `rgba(${PRIMARY_RGB}, 0.6)`,
+                    `rgba(${PRIMARY_RGB}, 0.5)`,
+                    `rgba(${PRIMARY_RGB}, 0.4)`,
+                    `rgba(${PRIMARY_RGB}, 0.3)`,
+                    `rgba(${PRIMARY_RGB}, 0.2)`,
+                ],
+                borderColor: 'rgba(255,255,255,0.1)',
+                borderWidth: 1
+            }]
+        };
+        createChart(headcountCtx, {
+            type: 'doughnut',
+            data: headcountData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '65%',
+                plugins: {
+                    legend: { position: 'right' },
+                    title: { display: true, text: 'Headcount by Department (Total: 311)' }
+                }
+            }
+        });
+
+    });
+    </script>
+
+<!-- Yajur Analytics Tracking -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  var SB_URL='https://eflvzsfgoelonfclzrjy.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVmbHZ6c2Znb2Vsb25mY2x6cmp5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDc2NTYxOTAsImV4cCI6MjA2MzIzMjE5MH0.LCxuFDJuBO8ggiqdWpv5uoOkplKWbcF8z5E_kdpOEWU',PID='1bc53d0a-7c14-4af4-b6c9-dbfa4b0462f3';
+  var sb=null,sid=null,start=Date.now(),maxScroll=0,visitId=null,flushed=false;
+  var milestones=new Set(),sectionTimers={};
+  try{
+    if(window.supabase){
+      sb=window.supabase.createClient(SB_URL,SB_KEY);
+      sid=crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return(c==='x'?r:(r&0x3|0x8)).toString(16)});
+      var up=new URLSearchParams(window.location.search);
+      function devType(){var w=window.innerWidth;return w<768?'mobile':w<1024?'tablet':'desktop'}
+      (async function(){
+        var d=await sb.from('page_visits').insert({project_id:PID,session_id:sid,referrer:document.referrer||null,user_agent:navigator.userAgent,device_type:devType(),screen_width:screen.width,screen_height:screen.height,utm_source:up.get('utm_source'),utm_medium:up.get('utm_medium'),utm_campaign:up.get('utm_campaign')}).select('id').single();
+        if(d.data)visitId=d.data.id;
+      })();
+      trk('page_view',location.pathname,{referrer:document.referrer});
+    }
+  }catch(e){console.warn('Analytics init:',e)}
+
+  function trk(type,target,data,section){
+    if(!sb)return;
+    sb.from('page_events').insert({project_id:PID,session_id:sid,event_type:type,event_target:target||null,event_data:data||{},section_id:section||null}).then(function(){});
+  }
+
+  // Scroll depth
+  var st=null;
+  window.addEventListener('scroll',function(){
+    if(st)return;
+    st=setTimeout(function(){
+      st=null;
+      var top=window.scrollY,h=document.documentElement.scrollHeight-window.innerHeight;
+      if(h<=0)return;
+      var pct=Math.round(top/h*100);
+      if(pct>maxScroll)maxScroll=pct;
+      [25,50,75,90,100].forEach(function(m){if(pct>=m&&!milestones.has(m)){milestones.add(m);trk('scroll_milestone',m+'%',{percent:m})}});
+    },250);
+  });
+
+  // Section time tracking
+  var obs=new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      var id=e.target.id||'unknown';
+      if(!sectionTimers[id])sectionTimers[id]={enter:null,total:0};
+      if(e.isIntersecting){sectionTimers[id].enter=Date.now()}
+      else if(sectionTimers[id].enter){sectionTimers[id].total+=Date.now()-sectionTimers[id].enter;sectionTimers[id].enter=null}
+    });
+  },{threshold:0.3});
+
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('section[id],div[id]').forEach(function(el){if(el.id)obs.observe(el)});
+    var first=document.querySelector('section');
+    if(first&&!first.id){first.id='hero';obs.observe(first)}
+  });
+
+  // Click tracking
+  document.addEventListener('click',function(e){
+    var el=e.target.closest('a,button,[onclick]');
+    if(!el)return;
+    var sec=el.closest('section[id],div[id]');
+    trk('link_click',el.textContent.trim().substring(0,80),{href:el.href||'',tag:el.tagName},sec?sec.id:null);
+  });
+
+  // Flush on exit
+  function flush(){
+    if(flushed||!sb)return;flushed=true;
+    Object.keys(sectionTimers).forEach(function(id){
+      if(sectionTimers[id].enter){sectionTimers[id].total+=Date.now()-sectionTimers[id].enter;sectionTimers[id].enter=null}
+    });
+    Object.entries(sectionTimers).forEach(function(e){
+      if(e[1].total>500)trk('section_view',e[0],{duration_ms:e[1].total,duration_seconds:Math.round(e[1].total/1000)},e[0]);
+    });
+    if(visitId){
+      var dur=Math.round((Date.now()-start)/1000);
+      fetch(SB_URL+'/rest/v1/page_visits?id=eq.'+visitId,{method:'PATCH',headers:{'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Prefer':'return=minimal'},body:JSON.stringify({duration_seconds:dur,max_scroll_percent:maxScroll}),keepalive:true}).catch(function(){});
+    }
+  }
+  window.addEventListener('beforeunload',flush);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flush()});
+})();
+</script>
+</body>
+</html>
